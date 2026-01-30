@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String?  // Optional now because Google users might not have a password
+  googleId     String?  @unique
+  avatar       String?
+  role         String   @default("USER")
+  createdAt    DateTime @default(now())
+  builds       SavedBuild[] 
+}
+
+model SavedBuild {
+  id         String   @id @default(uuid())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+  name       String
+  totalPrice Int
+  parts      String   // JSON string
+  createdAt  DateTime @default(now())
+}
+
+model Product {
+  id        String   @id @default(uuid())
+  category  String   
+  name      String
+  brand     String
+  price     Int
+  specs     String
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
